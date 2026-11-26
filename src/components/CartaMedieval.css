@@ -225,7 +225,7 @@ button:hover {
 
 /* Corazón con ::before */
 .camara.girar .boton-disparo::before {
-  content: "❤️"; /* Corazón */
+  content: attr(data-emoji);
   font-size: 40px;
   opacity: 1; /* Aseguramos que el corazón sea visible */
   transition: opacity 1s ease-in-out;
@@ -250,4 +250,128 @@ button:hover {
 /* Agregamos una sombra a la cámara para mejorar el contraste */
 .camara {
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* ===== Plantilla vendible: temas, móvil, decoración ===== */
+
+/* Celular primero: la cámara se adapta al ancho de la pantalla */
+body {
+  height: 100dvh;
+  min-height: 100vh;
+}
+
+.camara {
+  width: min(500px, 94vw);
+  height: min(400px, 80vw);
+}
+
+.lente {
+  width: min(300px, 62vw);
+  height: min(300px, 62vw);
+  padding: min(20px, 3vw);
+  border-width: min(15px, 2.5vw);
+}
+
+.lente h1 {
+  font-size: clamp(15px, 4.4vw, 24px);
+  line-height: 1.2;
+}
+
+.lente p {
+  font-size: clamp(12px, 3.4vw, 16px);
+  margin: 6px 0;
+}
+
+.botones button {
+  padding: 8px 14px;
+  font-size: clamp(13px, 3.6vw, 16px);
+}
+
+.boton-disparo {
+  width: min(60px, 12vw);
+  height: min(60px, 12vw);
+  right: min(80px, 6vw);
+  bottom: min(30px, 4vw);
+  font-size: clamp(10px, 2.8vw, 14px);
+}
+
+.mensaje-final {
+  margin-top: 0;
+}
+
+.mensaje-final h2 {
+  font-size: clamp(15px, 4.4vw, 22px);
+  line-height: 1.25;
+}
+
+.foto-final {
+  width: min(110px, 24vw);
+  height: min(110px, 24vw);
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #ffca28;
+  margin-bottom: 8px;
+}
+
+/* Temas */
+body.tema-navidad {
+  background: url('https://www.transparenttextures.com/patterns/diagmonds.png'),
+    linear-gradient(180deg, #0f5132, #146c43 60%, #8b0000);
+}
+body.tema-navidad .boton-disparo { background-color: #b30000; }
+
+body.tema-aniversario {
+  background: url('https://www.transparenttextures.com/patterns/diagmonds.png'),
+    linear-gradient(180deg, #4a1942, #c2185b);
+}
+body.tema-aniversario .boton-disparo { background-color: #c9a227; }
+
+body.tema-anionuevo {
+  background: url('https://www.transparenttextures.com/patterns/diagmonds.png'),
+    linear-gradient(180deg, #0b0b2b, #2a1a5e);
+}
+body.tema-anionuevo .boton-disparo { background-color: #c9a227; }
+
+/* Lluvia de símbolos */
+.decoracion {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.decoracion span {
+  position: absolute;
+  top: -40px;
+  opacity: 0.8;
+  animation-name: caer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes caer {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+/* Marca de agua para vistas previas antes del pago */
+.marca-agua {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+  font: 800 clamp(28px, 10vw, 72px) system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.45);
+  transform: rotate(-25deg);
+  text-align: center;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decoracion { display: none; }
 }

@@ -1,6 +1,6 @@
 import React from "react";
 
-const BotonNo = ({ onClick, clicksNo }) => {
+const BotonNo = ({ onClick, clicksNo, texto }) => {
   return (
     <button
       className="btn-no"
@@ -11,7 +11,7 @@ const BotonNo = ({ onClick, clicksNo }) => {
         pointerEvents: clicksNo >= 7 ? "none" : "auto", 
       }}
     >
-      No, gracias
+      {texto}
     </button>
   );
 };

@@ -1,0 +1,87 @@
+body.modo-crear {
+  display: block;
+  height: auto;
+  overflow: auto;
+  background: #fff5f7;
+  color: #2b1b20;
+  font-family: system-ui, sans-serif;
+}
+
+.crear {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.crear h1 {
+  font-size: 24px;
+}
+
+.crear .ayuda {
+  color: #6b4b55;
+  margin: 0 0 8px;
+}
+
+.crear label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.crear input,
+.crear select,
+.crear textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 10px;
+  border: 1px solid #e2b8c4;
+  border-radius: 8px;
+  background: #fff;
+  color: #2b1b20;
+}
+
+.crear .resultado {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.crear textarea {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.crear .acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crear .acciones button,
+.crear .acciones a {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  background: #e0234e;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: none;
+  border: none;
+}
+
+.crear .acciones a {
+  background: #2b1b20;
+}
+
+.crear h2 {
+  font-size: 17px;
+  margin-top: 8px;
+}

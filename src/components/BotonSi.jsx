@@ -1,9 +1,9 @@
 import React from "react";
 
-const BotonSi = ({ onClick }) => {
+const BotonSi = ({ onClick, texto }) => {
   return (
     <button className="btn-si" onClick={onClick}>
-      ¡Claro que sí!
+      {texto}
     </button>
   );
 };
