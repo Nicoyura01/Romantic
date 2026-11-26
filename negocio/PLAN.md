@@ -119,3 +119,17 @@ Usa los sonidos de la biblioteca de TikTok para no tener problemas de copyright.
 - Usar fotos de menores o de terceros sin permiso, o canciones comerciales dentro de la página.
 - Mandar spam masivo a grupos: WhatsApp bloquea la cuenta.
 - Aceptar más pedidos urgentes de los que puedes entregar.
+
+---
+
+## Actualización: oficina ampliada (10 departamentos, 100 especialistas)
+
+Las 100 propuestas están en `negocio/oficina/deptos.json` y la vista de la oficina en `negocio/oficina/index.html`.
+
+La decisión final reparte el trabajo en tres líneas a la vez:
+
+- **A. Caja rápida:** vender lo que ya no usas.
+- **B. Ayuda con el celular** para adultos mayores, a 5 USD la sesión. Tres departamentos llegaron por separado a esta misma idea.
+- **C. Regalo web navideño:** esta misma web.
+
+Microtrabajo en plataformas y productos digitales genéricos quedaron descartados: ninguno pasó del 35 % de probabilidad.

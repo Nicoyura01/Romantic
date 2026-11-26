@@ -1,0 +1,427 @@
+<title>Oficina Romantic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: planta arquitectónica de la oficina (10 salas x 10 escritorios) + panel de ficha + sala de juntas + caja */
+:root {
+  --bg: #eaf0f5;
+  --paper: #f8fafc;
+  --ink: #18273a;
+  --muted: #5b6b7e;
+  --wall: #2c3e55;
+  --grid: #d3dde7;
+  --accent: #b42332;
+  --accent-ink: #ffffff;
+  --hi: #157f4a;
+  --mid: #c58a0b;
+  --lo: #9aa8b8;
+  --sel: #b42332;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1620; --paper: #152131; --ink: #e3eaf2; --muted: #93a3b6; --wall: #7f97b3;
+    --grid: #22324a; --accent: #ef5f6b; --accent-ink: #1a0c0e; --hi: #3fc488; --mid: #e2ad3a; --lo: #5b6b7e; --sel: #ef5f6b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1620; --paper: #152131; --ink: #e3eaf2; --muted: #93a3b6; --wall: #7f97b3;
+  --grid: #22324a; --accent: #ef5f6b; --accent-ink: #1a0c0e; --hi: #3fc488; --mid: #e2ad3a; --lo: #5b6b7e; --sel: #ef5f6b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.05; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; }
+.label { font: 600 11px/1.2 var(--body); text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Cabecera */
+header { display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: end; }
+header .sub { color: var(--muted); max-width: 60ch; margin-top: 6px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat { background: var(--paper); border: 2px solid var(--wall); padding: 10px 14px; min-width: 132px; }
+.stat b { display: block; font: 500 26px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.meter { height: 8px; background: var(--grid); margin-top: 8px; }
+.meter i { display: block; height: 100%; width: 0; background: var(--hi); transition: width .6s ease; }
+@media (max-width: 720px) { header { grid-template-columns: 1fr; } }
+
+/* Planta */
+.plan-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; display: inline-block; }
+.floor { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .floor { grid-template-columns: 1fr; } }
+.plan {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 4px solid var(--wall); background: var(--paper);
+}
+@media (max-width: 760px) { .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.room { border: 1.5px solid var(--wall); margin: -0.75px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; position: relative; }
+.room h3 { font-size: 13px; line-height: 1.2; }
+.room .code { font: 500 10px var(--mono); color: var(--muted); }
+.room .door { position: absolute; bottom: -2px; left: 18px; width: 22px; height: 4px; background: var(--paper); }
+.desks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.desk {
+  aspect-ratio: 1; max-width: 100%; border: none; padding: 0; cursor: pointer; position: relative;
+  font: 600 10px var(--mono); color: #fff; display: grid; place-items: center;
+  border-radius: 3px; transition: transform .15s ease;
+}
+.desk.hi { background: var(--hi); }
+.desk.mid { background: var(--mid); }
+.desk.lo { background: var(--lo); }
+.desk.adv { background: transparent; color: var(--ink); border: 1.5px dashed var(--muted); }
+.desk:hover { transform: scale(1.12); }
+.desk:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.desk.sel { outline: 3px solid var(--sel); outline-offset: 2px; }
+.desk.top::after { content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
+.room.pick { background: color-mix(in srgb, var(--hi) 10%, var(--paper)); }
+
+/* Ficha */
+.card { background: var(--paper); border: 2px solid var(--wall); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card .who { display: flex; gap: 12px; align-items: center; }
+.avatar { width: 44px; height: 44px; border-radius: 6px; display: grid; place-items: center; font: 600 15px var(--mono); color: #fff; flex: none; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.facts div { border-top: 2px solid var(--grid); padding-top: 6px; }
+.facts b { display: block; font: 500 18px var(--mono); font-variant-numeric: tabular-nums; }
+.kv { display: flex; flex-direction: column; gap: 3px; }
+.debate { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--grid); padding-left: 10px; }
+.tag { display: inline-block; font: 600 11px var(--body); padding: 3px 8px; background: var(--accent); color: var(--accent-ink); border-radius: 999px; }
+
+/* Junta */
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .board { grid-template-columns: 1fr; } }
+.line { background: var(--paper); border: 2px solid var(--wall); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.line .letter { font: 700 34px/1 var(--display); color: var(--accent); }
+.line ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.line .src { font: 500 11px var(--mono); color: var(--muted); }
+.verdict { background: var(--wall); color: var(--paper); padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.verdict p { max-width: 80ch; }
+.verdict .label { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+
+/* Ranking */
+.tablewrap { overflow-x: auto; background: var(--paper); border: 2px solid var(--wall); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font: 600 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr[data-id] { cursor: pointer; }
+tr[data-id]:hover td { background: color-mix(in srgb, var(--grid) 50%, transparent); }
+
+/* Caja y checklist */
+.ops { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .ops { grid-template-columns: 1fr; } }
+form.sale { display: grid; grid-template-columns: 110px 1fr 120px auto; gap: 8px; }
+@media (max-width: 560px) { form.sale { grid-template-columns: 1fr 1fr; } form.sale button { grid-column: 1 / -1; } }
+input, select, button { font: inherit; }
+input, select { padding: 9px 10px; border: 1.5px solid var(--wall); background: var(--bg); color: var(--ink); border-radius: 4px; min-width: 0; }
+button.primary { background: var(--accent); color: var(--accent-ink); border: none; padding: 9px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+button.primary:disabled { opacity: .5; cursor: default; }
+.sales { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sales li { display: grid; grid-template-columns: 80px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.sales .amt { font: 500 16px var(--mono); color: var(--hi); }
+.sales .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px 8px; }
+.note { font-size: 13px; color: var(--muted); }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; }
+.checks input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--hi); flex: none; }
+.checks .when { font: 500 11px var(--mono); color: var(--muted); display: block; }
+.checks input:checked + span { color: var(--muted); text-decoration: line-through; }
+section { display: flex; flex-direction: column; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <span class="label">Oficina virtual · 10 departamentos · 100 especialistas</span>
+      <h1>Oficina Romantic</h1>
+      <p class="sub">Misión: juntar 20 USD antes del 16 de diciembre sin invertir nada. Toca cualquier escritorio para ver la propuesta de ese especialista.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">Faltan</span><b id="days">–</b><span class="note">días al 16 dic</span></div>
+      <div class="stat"><span class="label">En caja</span><b id="cash">$0</b><div class="meter"><i id="meter"></i></div><span class="note" id="cashnote">meta: $20</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="plan-head">
+      <h2>Planta de la oficina</h2>
+      <div class="legend">
+        <span><i style="background:var(--hi)"></i>60 % o más</span>
+        <span><i style="background:var(--mid)"></i>35–59 %</span>
+        <span><i style="background:var(--lo)"></i>menos de 35 %</span>
+        <span><i style="border:1.5px dashed var(--muted)"></i>asesor</span>
+        <span><i style="background:var(--accent);border-radius:50%"></i>elegida por su sala</span>
+      </div>
+    </div>
+    <div class="floor">
+      <div class="plan" id="plan" aria-label="Planta de la oficina"></div>
+      <aside class="card" id="card" aria-live="polite"><p class="note">Cargando la oficina…</p></aside>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sala de juntas: la decisión</h2>
+    <div class="verdict">
+      <span class="label">Veredicto de la dirección</span>
+      <p>Tres departamentos distintos llegaron por su cuenta a la misma idea: ayudar a adultos mayores con el celular. Comercio demostró que vender lo que ya tienes es el dinero más rápido. Y la página romántica ya está construida. La oficina trabaja en tres líneas a la vez para no depender de una sola. Microtrabajo en plataformas y productos digitales genéricos quedan descartados: ninguna de esas ideas pasó del 35 % por edad, país o falta de audiencia.</p>
+      <p><b>Probabilidad combinada estimada de llegar a 20 USD: 70–80 %</b>, si se trabaja una hora al día.</p>
+    </div>
+    <div class="board">
+      <div class="line">
+        <span class="letter">A</span>
+        <h3>Caja rápida: vender lo que no usas</h3>
+        <p>Ropa, zapatos, un aparato o libros guardados, publicados en Marketplace y en tu estado de WhatsApp. Un solo aparato puede cubrir la mitad de la meta.</p>
+        <ul><li>Meta: 2–4 ventas esta semana</li><li>Siempre con permiso del dueño</li><li>Entrega en lugar público, de día y acompañado</li></ul>
+        <span class="src">Fuentes: D9-01 · D9-02 · D9-07</span>
+      </div>
+      <div class="line">
+        <span class="letter">B</span>
+        <h3>Ayuda con el celular para mayores</h3>
+        <p>Sesiones de 45–60 min, en persona con familia y vecinos o por videollamada, para enseñar WhatsApp, videollamadas y fotos. En diciembre las familias quieren hablar con sus abuelos.</p>
+        <ul><li>5 USD por sesión, 4 sesiones = 20 USD</li><li>Nunca pedir contraseñas ni claves</li><li>Se vende a los hijos y nietos</li></ul>
+        <span class="src">Fuentes: D8-03 · D3-03 · D5-07</span>
+      </div>
+      <div class="line">
+        <span class="letter">C</span>
+        <h3>Regalo web navideño</h3>
+        <p>Tu página "¿Pasarías la Navidad conmigo?" personalizada en 5 minutos con el panel <span class="num">?crear</span>. Es la única línea que puede crecer con TikTok.</p>
+        <ul><li>4 / 7 / 10 USD</li><li>Vista previa con marca de agua y cobro antes del link final</li><li>Variante: invitaciones a la cena o al amigo secreto</li></ul>
+        <span class="src">Fuentes: D2-01 · D2-09 · D10-08</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ranking de las 100 propuestas</h2>
+    <p class="note">Las 15 con mayor probabilidad (a igual probabilidad, menos horas primero). Toca una fila para ver su ficha.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Especialista</th><th>Idea</th><th>Prob.</th><th>Precio</th><th>Ventas</th><th>Horas</th></tr></thead>
+      <tbody id="rank"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Operaciones</h2>
+    <div class="ops">
+      <div class="card">
+        <h3>Caja: registra cada venta cobrada</h3>
+        <p class="note">Anota solo dinero que ya ves en tu cuenta, nunca una captura.</p>
+        <form class="sale" id="saleForm">
+          <input id="saleAmt" type="number" min="0.5" step="0.5" placeholder="USD" required aria-label="Monto en USD">
+          <input id="saleWhat" type="text" maxlength="80" placeholder="¿Qué vendiste?" required aria-label="Concepto">
+          <select id="saleLine" aria-label="Línea">
+            <option value="A">Línea A</option><option value="B">Línea B</option><option value="C">Línea C</option><option value="otra">Otra</option>
+          </select>
+          <button class="primary" id="saleBtn" type="submit" disabled>Registrar</button>
+        </form>
+        <ul class="sales" id="sales"></ul>
+        <p class="note" id="dbnote">Conectando con la caja…</p>
+      </div>
+      <div class="card">
+        <h3>Tareas de la misión</h3>
+        <ul class="checks" id="checks"></ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const DEADLINE = new Date(2026, 11, 16, 23, 59, 59);
+  const META = 20;
+  const CHECKS = [
+    ["c1", "Revisa si el plan gratuito de Claude te alcanza (consejo de D10-07)", "Hoy"],
+    ["c2", "Elige tu medio de cobro. Si eres menor de edad, que sea la cuenta de un adulto de tu familia", "Hoy"],
+    ["c3", "Línea A: fotografía y publica 5–8 cosas que ya no uses", "26–27 nov"],
+    ["c4", "Línea B: escribe a 10 familiares ofreciendo ayuda con el celular para sus papás o abuelos", "27 nov"],
+    ["c5", "Línea C: publica la web en Vercel y graba un video de demo", "28 nov"],
+    ["c6", "Abre una nota con contactados / respondieron / compraron y actualízala cada noche", "28 nov"],
+    ["c7", "Revisión: refuerza la línea que más respondió y baja la que no", "1 dic"],
+    ["c8", "Revisión de mitad: si la caja tiene menos de $8, activa el plan B de cada línea", "6 dic"],
+    ["c9", "Último empujón: entregas antes de Navidad y cobros pendientes", "14–16 dic"]
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  // Días restantes
+  const msDay = 86400000;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  $("days").textContent = Math.max(0, Math.ceil((DEADLINE - today) / msDay));
+
+  let depts = [], byId = {}, selected = null;
+  const level = (a) => a.probabilidad === 0 ? "adv" : a.probabilidad >= 60 ? "hi" : a.probabilidad >= 35 ? "mid" : "lo";
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const color = (lv) => ({ hi: "var(--hi)", mid: "var(--mid)", lo: "var(--lo)", adv: "var(--muted)" })[lv];
+  const usd = (v) => "$" + (Math.round(v * 100) / 100).toLocaleString("es", { maximumFractionDigits: 2 });
+
+  function renderPlan() {
+    const plan = $("plan");
+    plan.textContent = "";
+    depts.forEach((d, i) => {
+      const room = el("div", "room");
+      const head = el("div");
+      head.append(el("span", "code", "SALA " + (i + 1)), el("h3", null, d.departamento));
+      const desks = el("div", "desks");
+      d.agentes.forEach((a) => {
+        const b = el("button", "desk " + level(a), initials(a.nombre));
+        if (d.top && d.top.id === a.id) b.classList.add("top");
+        b.type = "button";
+        b.dataset.id = a.id;
+        b.setAttribute("aria-label", a.nombre + ", " + a.rol + (a.probabilidad ? ", " + a.probabilidad + " %" : ""));
+        b.addEventListener("click", () => select(a.id, true));
+        desks.append(b);
+      });
+      room.append(head, desks, el("span", "door"));
+      plan.append(room);
+    });
+  }
+
+  function select(id, scroll) {
+    const a = byId[id]; if (!a) return;
+    selected = id;
+    document.querySelectorAll(".desk.sel").forEach((n) => n.classList.remove("sel"));
+    const desk = document.querySelector('.desk[data-id="' + id + '"]');
+    if (desk) desk.classList.add("sel");
+    const d = a._dept;
+    const card = $("card");
+    card.textContent = "";
+    const who = el("div", "who");
+    const av = el("div", "avatar", initials(a.nombre)); av.style.background = color(level(a));
+    const nm = el("div");
+    nm.append(el("span", "label", d.departamento + " · " + a.id), el("h3", null, a.nombre + ", " + a.rol));
+    who.append(av, nm);
+    card.append(who);
+    if (d.top && d.top.id === a.id) card.append(el("span", "tag", "Elegida por su sala"));
+    card.append(el("p", null, a.idea));
+    if (a.probabilidad > 0) {
+      const f = el("div", "facts");
+      [["Probabilidad", a.probabilidad + " %"], ["Precio", usd(a.precio_usd)], ["Ventas", String(a.ventas_necesarias)]].forEach(([k, v]) => {
+        const c = el("div"); c.append(el("span", "label", k), el("b", null, v)); f.append(c);
+      });
+      card.append(f);
+    }
+    [["Cómo", a.como], ["Primer paso", a.primer_paso], [a.probabilidad > 0 ? "Riesgo" : "Qué evita", a.riesgo], ["Horas totales", a.horas_totales + " h"]].forEach(([k, v]) => {
+      const kv = el("div", "kv"); kv.append(el("span", "label", k), el("p", null, v)); card.append(kv);
+    });
+    const deb = el("div", "kv");
+    deb.append(el("span", "label", "Debate en la sala"), el("p", "debate", d.debate));
+    card.append(deb);
+    if (scroll && window.matchMedia("(max-width: 960px)").matches) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderRank() {
+    const all = depts.flatMap((d) => d.agentes).filter((a) => a.probabilidad > 0);
+    all.sort((x, y) => y.probabilidad - x.probabilidad || x.horas_totales - y.horas_totales);
+    const tb = $("rank"); tb.textContent = "";
+    all.slice(0, 15).forEach((a, i) => {
+      const tr = el("tr"); tr.dataset.id = a.id; tr.tabIndex = 0;
+      const who = el("td"); who.append(el("b", null, a.nombre), el("div", "note", a._dept.departamento + " · " + a.id));
+      tr.append(el("td", "n", String(i + 1)), who, el("td", null, a.idea), el("td", "n", a.probabilidad + " %"), el("td", "n", usd(a.precio_usd)), el("td", "n", String(a.ventas_necesarias)), el("td", "n", a.horas_totales + " h"));
+      const go = () => { select(a.id, false); $("plan").scrollIntoView({ behavior: "smooth", block: "start" }); };
+      tr.addEventListener("click", go);
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      tb.append(tr);
+    });
+  }
+
+  fetch("deptos.json").then((r) => r.json()).then((data) => {
+    depts = data;
+    depts.forEach((d) => d.agentes.forEach((a) => { a._dept = d; byId[a.id] = a; }));
+    renderPlan(); renderRank(); select("D8-03", false);
+  }).catch(() => { $("card").textContent = "No se pudo cargar la oficina. Recarga la página."; });
+
+  // Checklist (render inmediato; se llena con la caja si está disponible)
+  let done = {};
+  const checkInputs = {};
+  CHECKS.forEach(([id, text, when]) => {
+    const li = el("li"); const lab = el("label");
+    const inp = el("input"); inp.type = "checkbox"; inp.id = "chk-" + id; inp.disabled = true;
+    const sp = el("span"); sp.append(el("span", "when", when), document.createTextNode(text));
+    lab.append(inp, sp); li.append(lab); $("checks").append(li);
+    checkInputs[id] = inp;
+  });
+
+  function renderCash(total) {
+    $("cash").textContent = usd(total);
+    $("meter").style.width = Math.min(100, (total / META) * 100) + "%";
+    $("cashnote").textContent = total >= META ? "¡Meta cumplida!" : "faltan " + usd(META - total);
+  }
+  renderCash(0);
+
+  (async () => {
+    const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+    if (!db) { $("dbnote").textContent = "La caja y las tareas se guardan al abrir esta página en claude.ai con tu sesión iniciada."; return; }
+    let readOnly = false;
+    const setRO = () => {
+      readOnly = true; $("saleBtn").disabled = true;
+      Object.values(checkInputs).forEach((i) => (i.disabled = true));
+      $("dbnote").textContent = "Puedes ver la caja, pero solo el dueño de la oficina puede registrar ventas.";
+    };
+    const loading = setTimeout(() => { $("dbnote").textContent = "La caja tarda en responder; los datos pueden no estar al día."; }, 10000);
+
+    const ventas = db.collection("ventas");
+    ventas.orderBy("creado", "desc").onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) clearTimeout(loading);
+      const ul = $("sales"); ul.textContent = ""; let total = 0;
+      snap.docs.forEach((doc) => {
+        const v = doc.data(); const m = Number(v.monto) || 0; total += m;
+        const li = el("li");
+        const del = el("button", "del", "×"); del.type = "button"; del.setAttribute("aria-label", "Borrar venta");
+        del.disabled = readOnly;
+        del.addEventListener("click", () => ventas.doc(doc.id).delete().catch(() => setRO()));
+        li.append(el("span", "amt", usd(m)), el("span", null, String(v.concepto || "")), el("span", "note", "Línea " + String(v.linea || "–") + " · " + String(v.fecha || "")), del);
+        ul.append(li);
+      });
+      renderCash(total);
+      if (!readOnly) { $("saleBtn").disabled = false; $("dbnote").textContent = snap.empty ? "Todavía no hay ventas. Registra la primera cuando cobres." : snap.size + " venta(s) registradas."; }
+    }, () => { clearTimeout(loading); $("dbnote").textContent = "No se pudo abrir la caja en esta vista."; });
+
+    const estado = db.doc("estado/checklist");
+    estado.onSnapshot((snap) => {
+      done = (snap.exists && snap.data().done) || {};
+      Object.entries(checkInputs).forEach(([id, inp]) => { inp.checked = !!done[id]; if (!readOnly) inp.disabled = false; });
+    }, () => {});
+    Object.entries(checkInputs).forEach(([id, inp]) => {
+      inp.addEventListener("change", async () => {
+        const next = Object.assign({}, done, { [id]: inp.checked });
+        try { await estado.set({ done: next }); } catch (e) { inp.checked = !inp.checked; setRO(); }
+      });
+    });
+
+    $("saleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const monto = parseFloat($("saleAmt").value);
+      const concepto = $("saleWhat").value.trim();
+      if (!(monto > 0) || !concepto) return;
+      $("saleBtn").disabled = true;
+      const d = new Date();
+      try {
+        await ventas.add({ monto, concepto, linea: $("saleLine").value, fecha: d.getDate() + "/" + (d.getMonth() + 1), creado: d.getTime() });
+        $("saleAmt").value = ""; $("saleWhat").value = "";
+        $("saleBtn").disabled = false;
+      } catch (err) { setRO(); }
+    });
+  })();
+})();
+</script>
